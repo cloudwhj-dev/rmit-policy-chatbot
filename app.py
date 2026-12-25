@@ -37,16 +37,15 @@ MANIFEST_PATH = os.path.join(INDEX_DIR, "manifest.json")
 BEDROCK_REGION = os.getenv("BEDROCK_REGION", "ap-southeast-2")
 BEDROCK_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "anthropic.claude-3-haiku-20240307-v1:0")
 
-COGNITO_REGION = "ap-southeast-2"
-BEDROCK_REGION = "ap-southeast-2"
-MODEL_ID = "anthropic.claude-3-haiku-20240307-v1:0"
+COGNITO_REGION = os.getenv("COGNITO_REGION", BEDROCK_REGION)
+MODEL_ID = BEDROCK_MODEL_ID
 
-IDENTITY_POOL_ID = "REMOVED"   # from your AWS setup
-USER_POOL_ID = "REMOVED"
-APP_CLIENT_ID = "REMOVED"
-
-USERNAME = "REMOVED" # Replace with your username
-PASSWORD = "REMOVED"    # Replace with your password
+# AWS login details come from environment variables. Never commit real values.
+IDENTITY_POOL_ID = os.getenv("COGNITO_IDENTITY_POOL_ID", "")
+USER_POOL_ID = os.getenv("COGNITO_USER_POOL_ID", "")
+APP_CLIENT_ID = os.getenv("COGNITO_APP_CLIENT_ID", "")
+USERNAME = os.getenv("COGNITO_USERNAME", "")
+PASSWORD = os.getenv("COGNITO_PASSWORD", "")
 
 BLOCKLIST_PATTERNS = [
     r"^\s*User:\s*.*$",                      # lines starting with 'User:'
@@ -54,7 +53,22 @@ BLOCKLIST_PATTERNS = [
     r"^\s*Relevant policy excerpts:?[\s\S]*$",  # any dumped excerpt header + following content
 ]
 
+def check_aws_config():
+    """Raise a clear error if any AWS login setting is missing."""
+    required = {
+        "COGNITO_IDENTITY_POOL_ID": IDENTITY_POOL_ID,
+        "COGNITO_USER_POOL_ID": USER_POOL_ID,
+        "COGNITO_APP_CLIENT_ID": APP_CLIENT_ID,
+        "COGNITO_USERNAME": USERNAME,
+        "COGNITO_PASSWORD": PASSWORD,
+    }
+    missing = [name for name, value in required.items() if not value]
+    if missing:
+        raise RuntimeError("Missing environment variables: " + ", ".join(missing))
+
+
 def get_credentials(username, password):
+    check_aws_config()
     idp_client = boto3.client("cognito-idp", region_name=COGNITO_REGION)
     response = idp_client.initiate_auth(
         AuthFlow="USER_PASSWORD_AUTH",

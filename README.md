@@ -1,139 +1,54 @@
-# 🧠 RMIT Academic Policies Chatbot
-**AI-Assisted Supporter Chatbot for New RMIT Students**
+# RMIT Policy Chatbot
 
-This chatbot helps new RMIT students understand **academic policies** such as academic integrity, assessment extensions, appeals, and course progress.  
-It provides **accurate, citation-backed answers** based on official RMIT policies using **Retrieval-Augmented Generation (RAG)** with AWS Bedrock (Claude Sonnet / Haiku).
+A chatbot that answers students' questions about RMIT academic policies and cites the clauses it used. Built for a Data Communications assignment in the RMIT Bachelor of Computer Science, October 2025.
 
----
+This is a student project, not an official RMIT service. Check the current policy before relying on an answer.
 
-## ✨ Features
-- 🎨 Streamlit-based modern UI (mobile-friendly)
-- ⚙️ RAG with FAISS + sentence-transformers
-- 🧠 Context-aware conversation memory
-- 💬 Automatic topic/entity clarification
-- 📚 Auto-indexing of uploaded policy JSON files
-- 🧩 Responsible-AI guardrails
-- 📖 Clause-level citations for every factual answer
+## How it works
 
----
+1. **Load:** policy documents are read from JSON and split into clauses and subclauses.
+2. **Index:** each passage is turned into an embedding with `sentence-transformers` and stored in a FAISS index.
+3. **Retrieve:** follow-up questions are rewritten with context from the chat, then matched against the index.
+4. **Answer:** Claude 3 Haiku, through AWS Bedrock, answers from the retrieved clauses with citations.
+5. **Clean up:** the answer is sanitised so hidden context doesn't appear in it.
 
-## 🚀 Quick Start
+## My contribution
 
-### 1️⃣ Clone the repository
-```bash
-git clone https://github.com/cloudwhj/DataCommAssm3.git
-```
+TODO: describe your part, credit your teammates, and say where you used AI tools.
 
-### 2️⃣ Create and activate a virtual environment
+## Run it
+
+You need Python 3.10 or later, and an AWS account with Bedrock and Cognito set up.
+
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-```
-
-### 3️⃣ Install dependencies
-```bash
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 4️⃣ Run the chatbot
-```bash
+cp .env.example .env      # then fill in your own values
+set -a; source .env; set +a
 streamlit run app.py
 ```
 
-The app will start on **http://localhost:8501**
+Open http://localhost:8501.
 
----
+## Settings
 
-## 📂 Project Structure
-```
-academic-policies-chatbot/
-├── app.py                     # Main Streamlit application
-├── requirements.txt
-├── .gitignore
-├── data/
-│   ├── policies/              # Policy JSON files
-│   └── index/                 # Auto-generated FAISS index
-└── README.md
-```
+| Setting | Default |
+|---|---|
+| Passages retrieved | 6 |
+| Minimum similarity | 0.35 |
+| Temperature | 0.2 |
+| Top-p | 0.9 |
 
----
+## Files
 
-## 🧩 How It Works
-1. **Policy Data** → PDFs are converted into JSON (`metadata`, `structure`, `clauses`, `subclauses`).
-2. **Indexing** → Text chunks embedded with `sentence-transformers` and stored in FAISS.
-3. **Retrieval** → Queries are embedded and matched against the index.
-4. **Generation** → Claude (Sonnet/Haiku) answers using the retrieved clauses.
-5. **Clarification** → The chatbot rewrites vague queries (“this”, “it”) and asks clarifying questions when needed.
+| File | Purpose |
+|---|---|
+| `app.py` | Streamlit app, retrieval, prompts and Bedrock calls |
+| `rag_policies.py` | Standalone retrieval code |
+| `data/policies/` | 24 policy files in JSON |
 
----
+## Limitations
 
-## 🔒 Responsible-AI Rules
-- Responds only using official RMIT policies.
-- Adds citations to every factual statement.
-- Politely refuses unrelated or personal queries.
-- Displays a clear disclaimer for transparency.
-
----
-
-## 🧠 Example Queries
-Try:
-- “What counts as plagiarism?”
-- “How do I apply for an assessment extension?”
-- “How do I appeal a final course result?”
-- “What happens if I fail the same course twice?”
-
----
-
-## ⚙️ Default Settings
-| Parameter | Default | Description |
-|------------|----------|-------------|
-| Top-k | 6 | Number of retrieved clauses |
-| Min similarity | 0.35 | Confidence threshold |
-| Temperature | 0.2 | Creativity control |
-| Top-p | 0.9 | Response diversity |
-
----
-
-## 🧰 Technologies Used
-- **Streamlit** — Web UI framework  
-- **AWS Bedrock (Claude 3)** — LLM inference  
-- **boto3** — AWS SDK for Python  
-- **sentence-transformers** — Embeddings  
-- **FAISS** — Vector similarity search  
-- **PyPDF2** — PDF parsing  
-
----
-
-## 🏗 Architecture
-```
- ┌──────────────┐      ┌──────────────┐      ┌──────────────────┐
- │  Streamlit UI │──→──│  Retrieval (FAISS) │──→──│  Bedrock Claude API │
- └──────────────┘      └──────────────┘      └──────────────────┘
-        ▲                                         │
-        │                                         ▼
-        └───── Temporary AWS Credentials via boto3
-```
-
----
-
-## 🧪 Testing
-Once the app is running, go to:
-```
-http://localhost:8501
-```
-and test various queries.  
-Each response includes relevant policy citations for verification.
-
----
-
-## 👥 Authors
-- **Wong Hon Jun**  
-- **Student 2** – s
-- **Student 3** – s
-RMIT University, Bachelor of Computer Science
-
----
-
-## 🪪 License
-This project is for **educational purposes** under RMIT’s Academic Use Policy.  
-Do not redistribute or deploy publicly with institutional credentials.
+- There are no automated tests or measured accuracy results.
+- The policy files are a snapshot and may be out of date.
